@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Test for Kids</title>
+<style>
+    body {
+        font-family: 'Comic Sans MS', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #e0f7fa;
+    }
+
+    .container {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        width: 400px;
+    }
+
+    h1 {
+        color: #0288d1;
+        margin-bottom: 20px;
+    }
+
+    .question {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .options {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    button {
+        padding: 15px 25px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    .feedback {
+        margin-top: 20px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .score, .timer {
+        margin-top: 10px;
+        font-size: 20px;
+        color: #333;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>English Test</h1>
+    <div id="test-section">
+        <div class="timer" id="timer">Time: 10</div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="score" id="score">Score: 0</div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { q: "Select the word that starts with A", options: ["Apple", "Banana", "Cat", "Dog"], answer: "Apple" },
+    { q: "Select the color that is red", options: ["Blue", "Red", "Green", "Yellow"], answer: "Red" },
+    { q: "Which one is an animal?", options: ["Car", "Dog", "Chair", "Book"], answer: "Dog" },
+    { q: "Select the word that rhymes with 'cat'", options: ["Hat", "Dog", "Sun", "Ball"], answer: "Hat" },
+    { q: "Which one is a fruit?", options: ["Dog", "Banana", "Car", "Book"], answer: "Banana" },
+];
+
+let score = 0;
+let questionCount = 0;
+const maxQuestions = questions.length;
+let timerInterval;
+
+function showQuestion() {
+    clearInterval(timerInterval);
+    if (questionCount >= maxQuestions) {
+        endTest();
+        return;
+    }
+
+    const q = questions[questionCount];
+    document.getElementById('question').textContent = q.q;
+
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML = '';
+    q.options.sort(() => Math.random() - 0.5).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, q.answer);
+        optionsDiv.appendChild(btn);
+    });
+
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('score').textContent = `Score: ${score}`;
+
+    startTimer(10, q.answer);
+}
+
+function checkAnswer(selected, correct) {
+    clearInterval(timerInterval);
+    const feedback = document.getElementById('feedback');
+    if (selected === correct) {
+        feedback.textContent = '🎉 Correct!';
+        feedback.style.color = 'green';
+        score++;
+    } else {
+        feedback.textContent = `❌ Correct answer: ${correct}`;
+        feedback.style.color = 'red';
+    }
+
+    document.getElementById('score').textContent = `Score: ${score}`;
+    questionCount++;
+
+    setTimeout(showQuestion, 1500);
+}
+
+function startTimer(seconds, correctAnswer) {
+    let timeLeft = seconds;
+    const timerDiv = document.getElementById('timer');
+    timerDiv.textContent = `Time: ${timeLeft}`;
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDiv.textContent = `Time: ${timeLeft}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            checkAnswer(null, correctAnswer); // auto wrong
+        }
+    }, 1000);
+}
+
+function endTest() {
+    document.getElementById('question').textContent = '✅ Test Over!';
+    document.getElementById('options').innerHTML = '';
+    document.getElementById('feedback').textContent = `Your Score: ${score} / ${maxQuestions}`;
+    document.getElementById('timer').textContent = '';
+}
+
+showQuestion();
+</script>
+</body>
+</html>
